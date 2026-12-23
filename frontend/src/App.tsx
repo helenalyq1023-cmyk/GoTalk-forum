@@ -1,9 +1,9 @@
 import { useAuth } from "./auth/AuthContext"
 import { AuthPage } from "./pages/AuthPage"
-import { Box, CircularProgress, Typography } from "@mui/material";
+import { Box, Button, CircularProgress, Typography } from "@mui/material";
 
 function App() {
-  const { user, loading } = useAuth();
+  const { user, loading, logout } = useAuth();
   if (loading) {
     return (
       <Box component = "main">
@@ -15,7 +15,12 @@ function App() {
     );
   }
   if (!user) return <AuthPage />;
-  return <Typography>Building</Typography>;
+  return (
+    <Box component="main" sx={{ display: "grid", placeContent: "center", gap: 2, minHeight: "100vh" }}>
+      <Typography>Building</Typography>
+      <Button variant="contained" onClick={logout}>Log out</Button>
+    </Box>
+  );
 }
 
 export default App

@@ -24,10 +24,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             .finally(() => setLoading(false));
     }, []);
 
-    async function authenticate(mode: "login" | "register", username: string, password: string) {
-        const response = await api[mode](username, password);
+    async function login(username: string, password: string) {
+        const response = await api.login(username, password);
         tokenStore.set(response.token);
         setUser(response.user);
+    }
+
+    async function register(username: string, password: string) {
+        await api.register(username, password);
     }
 
     function logout() {
@@ -39,8 +43,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         <AuthContext.Provider
             value = {{
                 user, loading, 
-                login: (username, password) => authenticate("login", username, password),
-                register: (username, password) => authenticate("register", username, password),
+                login,
+                register,
                 logout, 
             }}
         >

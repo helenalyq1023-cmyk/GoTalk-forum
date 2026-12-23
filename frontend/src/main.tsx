@@ -4,11 +4,13 @@ import { BrowserRouter } from "react-router-dom"
 import './index.css'
 import { AuthProvider } from "./auth/AuthContext.tsx"
 import App from './App.tsx'
-import { CssBaseline, ThemeProvider } from "@mui/material"
+import { createTheme, CssBaseline, ThemeProvider } from "@mui/material"
+
+const theme = createTheme()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <ThemeProvider theme = "">
+    <ThemeProvider theme={theme}>
       <CssBaseline />
       <BrowserRouter>
         <AuthProvider><App /></AuthProvider>
