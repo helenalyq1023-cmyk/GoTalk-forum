@@ -7,3 +7,10 @@ export type AuthResponse = {
     token: string;
     user: User;
 };
+
+export type Topic = {
+    id: number;
+    creator_id: number;
+    name: string;
+    description: string;
+};

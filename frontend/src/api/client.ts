@@ -1,4 +1,4 @@
-import type { AuthResponse, User } from "../types";
+import type { Topic, AuthResponse, User } from "../types";
 
 const TOKEN_KEY = "planner-token"
 
@@ -39,4 +39,11 @@ export const api = {
             body: JSON.stringify({ username, password }),
         }),
     me: () => request<User>("/api/me"), 
+
+    listTopics: () => request<Topic[]>("/api/topics"), 
+    createTopics: (name: string, description: string) => 
+        request<Topic>("/api/topics", {
+            method: "POST", 
+            body: JSON.stringify({ name, description }),
+        })
 }

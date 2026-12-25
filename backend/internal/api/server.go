@@ -21,6 +21,8 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("POST /api/auth/register", s.register)
 	mux.HandleFunc("POST /api/auth/login", s.login)
 	mux.Handle("GET /api/me", s.requireUser(http.HandlerFunc(s.me)))
+	mux.Handle("GET /api/topics", s.requireUser(http.HandlerFunc(s.listTopics)))
+	mux.Handle("POST /api/topics", s.requireUser(http.HandlerFunc(s.createTopic)))
 
 	return s.logRequests(mux) // wrap router in a request-logging middleware then return
 }
