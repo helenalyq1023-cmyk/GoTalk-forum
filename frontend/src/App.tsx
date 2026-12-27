@@ -1,7 +1,9 @@
 import { useAuth } from "./auth/AuthContext"
 import { AuthPage } from "./pages/AuthPage"
-import { TopicPage } from "./pages/TopicPage"
+import { TopicList } from "./pages/TopicList"
+import { TopicPage } from "./pages/TopicPage";
 import { Box, CircularProgress, Typography } from "@mui/material";
+import { Routes, Route } from "react-router-dom"
 
 export default function App() {
   const { user, loading } = useAuth();
@@ -17,7 +19,10 @@ export default function App() {
   }
   if (!user) return <AuthPage />;
   return (
-    <TopicPage />
+    <Routes>
+      <Route path = "/" element = {<TopicList />} />
+      <Route path = "/topic/:topicId" element = {<TopicPage />} />
+    </Routes>
   );
 }
 

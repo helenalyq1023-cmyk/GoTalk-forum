@@ -1,14 +1,14 @@
-import type { Topic, AuthResponse, User } from "../types";
+import type { Topic, AuthResponse, User, Post } from "../types";
 
 const TOKEN_KEY = "planner-token"
 
-export const tokenStore = {
+export const tokenStore = {     // tokenStore manages JWT in the browser's localStorage
     get: () => localStorage.getItem(TOKEN_KEY), 
     set: (token: string) => localStorage.setItem(TOKEN_KEY, token), 
     clear: () => localStorage.removeItem(TOKEN_KEY), 
 };
 
-async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+async function request<T>(path: string, options: RequestInit = {}): Promise<T> {    // Reusable function that sends a HTTP request and returns a promise
     const token = tokenStore.get();
     const response = await fetch(path, {
         ...options,
@@ -41,9 +41,16 @@ export const api = {
     me: () => request<User>("/api/me"), 
 
     listTopics: () => request<Topic[]>("/api/topics"), 
-    createTopics: (name: string, description: string) => 
+    createTopic: (name: string, description: string) => 
         request<Topic>("/api/topics", {
             method: "POST", 
             body: JSON.stringify({ name, description }),
-        })
+        }), 
+    
+    listPosts: (topic_id: number) => request<Post[]>(`/api/topics/${topic_id}/posts`), 
+    createPost: (topic_id: number, title: string, content: string) => 
+        request<Post>(`/api/topics/${topic_id}/posts`, {
+            method: "POST", 
+            body: JSON.stringify({ title, content }), 
+        }), 
 }

@@ -14,3 +14,15 @@ export type Topic = {
     name: string;
     description: string;
 };
+
+export type Post = {
+    id: number;
+    creator_id: number;
+    title: string;
+    content: string;
+}
+
+export type Topic_post = {
+    post_id: number;
+    topic_id: number;
+}
