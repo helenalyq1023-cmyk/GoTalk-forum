@@ -20,9 +20,5 @@ export type Post = {
     creator_id: number;
     title: string;
     content: string;
-}
-
-export type Topic_post = {
-    post_id: number;
-    topic_id: number;
-}
+    topics: Topic[];
+};

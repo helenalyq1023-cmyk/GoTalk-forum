@@ -6,13 +6,18 @@ import { useAuth } from "../auth/AuthContext";
 import type { Topic } from "../types";
 
 export function TopicList() {
-    const { logout } = useAuth();
+    const { user, logout } = useAuth();
 
     const [name, setName] = useState("");
     const [description, setDescription] = useState("");
     const [topics, setTopics] = useState<Topic[]>([]);
     const [error, setError] = useState("");
     const [submitting, setSubmitting] = useState(false);
+
+    const [editingTopicId, setEditingTopicId] = useState<number | null>(null);
+    const [editName, setEditName] = useState("");
+    const [editDescription, setEditDescription] = useState("");
+    const [editSubmitting, setEditSubmitting] = useState(false);
 
     useEffect(() => {
         api.listTopics()
@@ -41,6 +46,56 @@ export function TopicList() {
             );
         } finally {
             setSubmitting(false);
+        }
+    }
+
+    async function startEditingTopic(topic: Topic) {
+        setEditingTopicId(topic.id);
+        setEditName(topic.name);
+        setEditDescription(topic.description);
+        setError("");
+    }
+    async function cancelEditingTopic() {
+        setEditingTopicId(null);
+        setEditName("");
+        setEditDescription("");
+    }
+    async function submitTopicEdit(event: FormEvent, topicId: number) {
+        event.preventDefault();
+        const trimmedName = editName.trim();
+        if (!trimmedName) {
+            setError("Topic name is required")
+            return ;
+        }
+        setError("");
+        setEditSubmitting(true);
+
+        try {
+            const updatedTopic = await api.updateTopic(
+                topicId, trimmedName, editDescription.trim()
+            );
+            setTopics((currTopics) => 
+                currTopics.map((currTopic) =>
+                    currTopic.id === updatedTopic.id ? updatedTopic : currTopic,));
+            cancelEditingTopic();
+        } catch (reason) {
+            setError(reason instanceof Error ? reason.message : "Could not update topic");
+        } finally {
+            setEditSubmitting(false);
+        }
+    }
+
+    async function deleteTopic(topic: Topic) {
+        if (!window.confirm(`Delete topic "${topic.name}"?`)) return;
+
+        setError("");
+        try {
+            await api.deleteTopic(topic.id);
+            setTopics((currentTopics) =>
+                currentTopics.filter((currentTopic) => currentTopic.id !== topic.id)
+            );
+        } catch (reason) {
+            setError(reason instanceof Error ? reason.message : "Could not delete topic");
         }
     }
 
@@ -81,16 +136,42 @@ export function TopicList() {
                     topics.length === 0 ? 
                         (<Typography>No topics yet</Typography>) : 
                         (topics.map((topic) => (
-                            <Paper component = {Link} to={`/topic/${topic.id}`} key = {topic.id}>
-                                <Typography variant = "h3">
-                                    {topic.name}
-                                </Typography>
+                            <Paper component = "article" key = {topic.id}>
+                                <Link to={`/topic/${topic.id}`}>
+                                    <Typography variant = "h3">
+                                        {topic.name}
+                                    </Typography>
+                                </Link>
 
                                 {topic.description && (
                                     <Typography>
                                         {topic.description}
                                     </Typography>
                                 )}
+
+                                {user?.id === topic.creator_id && (
+                                    <Box>
+                                        <Button type = "button" onClick={() => startEditingTopic(topic)}>
+                                            Edit
+                                        </Button>
+                                        <Button type = "button" color = "error" onClick={() => deleteTopic(topic)}>
+                                            Delete
+                                        </Button>
+                                    </Box>
+                                )}
+                                {
+                                    editingTopicId === topic.id && (
+                                        <Box component = "form" onSubmit={(event) => submitTopicEdit(event, topic.id)}>
+                                            <Typography variant = "h3">Modify topic</Typography>
+                                            <TextField label = "Topic name" value = {editName} onChange = {(event) => setEditName(event.target.value)} required />
+                                            <TextField label = "Topic description" value = {editDescription} onChange={(event) => setEditDescription(event.target.value)} multiline />
+                                            <Button type = "submit" disabled = {editSubmitting}>
+                                                {editSubmitting ? "Updating..." : "Submit"}
+                                            </Button>
+                                            <Button type = "button" onClick={cancelEditingTopic} disabled = {editSubmitting}>Cancel</Button>
+                                        </Box>
+                                    )
+                                }
                             </Paper>
                         )))
                 }

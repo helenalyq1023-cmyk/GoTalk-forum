@@ -45,12 +45,39 @@ export const api = {
         request<Topic>("/api/topics", {
             method: "POST", 
             body: JSON.stringify({ name, description }),
-        }), 
+        }),
+    updateTopic: (topic_id: number, name: string, description: string) =>
+        request<Topic>(`/api/topics/${topic_id}`, {
+            method: "PATCH",
+            body: JSON.stringify({ name, description }),
+        }),
+    deleteTopic: (topic_id: number) =>
+        request<void>(`/api/topics/${topic_id}`, {
+            method: "DELETE",
+        }),
     
     listPosts: (topic_id: number) => request<Post[]>(`/api/topics/${topic_id}/posts`), 
     createPost: (topic_id: number, title: string, content: string) => 
         request<Post>(`/api/topics/${topic_id}/posts`, {
             method: "POST", 
             body: JSON.stringify({ title, content }), 
-        }), 
+        }),
+    getPost: (post_id: number) => request<Post>(`/api/posts/${post_id}`),
+    updatePost: (post_id: number, title: string, content: string) =>
+        request<Post>(`/api/posts/${post_id}`, {
+            method: "PATCH",
+            body: JSON.stringify({ title, content }),
+        }),
+    deletePost: (post_id: number) =>
+        request<void>(`/api/posts/${post_id}`, {
+            method: "DELETE",
+        }),
+    addPostTopic: (post_id: number, topic_id: number) =>
+        request<Post>(`/api/posts/${post_id}/topics/${topic_id}`, {
+            method: "POST",
+        }),
+    removePostTopic: (post_id: number, topic_id: number) =>
+        request<Post>(`/api/posts/${post_id}/topics/${topic_id}`, {
+            method: "DELETE",
+        }),
 }

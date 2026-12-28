@@ -7,7 +7,7 @@ import { Box, Button, TextField, Typography, Alert, Paper } from "@mui/material"
 
 export function TopicPage() {
     const { logout } = useAuth();
-    const { topicId: topicIdParameter } = useParams<{ topicId: string }>();
+    const { topicId: topicIdParameter } = useParams<{ topicId: string }>();     // useParams reads direct parameters from current React Router URL
     const topicId = Number(topicIdParameter);
     const validTopicId = Number.isInteger(topicId) && topicId > 0;
 
@@ -28,7 +28,7 @@ export function TopicPage() {
             });
     }, [topicId, validTopicId]);
 
-    async function submit(event: FormEvent) {
+    async function submit(event: FormEvent) {   // FormEvent tells .ts event is a react form event and has access to functions like preventDefault
         event.preventDefault();
         if(!validTopicId) {
             setError("Invalid topic ID");
@@ -104,14 +104,23 @@ export function TopicPage() {
                         (<Typography>No posts yet</Typography>) : 
                         (posts.map((post) => (
                             <Paper component = "article" key = {post.id}>
-                                <Typography variant="h3">
-                                    {post.title}
-                                </Typography>
+                                <Link to={`/post/${post.id}`}>
+                                    <Typography variant="h3">
+                                        {post.title}
+                                    </Typography>
+                                </Link>
                                 {post.content && (
                                     <Typography>
                                         {post.content}
                                     </Typography>
                                 )}
+                                <Box>
+                                    {post.topics.map((topic) => (
+                                        <Button component={Link} to={`/topic/${topic.id}`} key={topic.id}>
+                                            {topic.name}
+                                        </Button>
+                                    ))}
+                                </Box>
                             </Paper>
                         )))
                 }

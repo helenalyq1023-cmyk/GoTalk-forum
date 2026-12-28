@@ -13,8 +13,9 @@ type Topic struct {
 }
 
 type Post struct {
-	ID        int64  `json:"id"`
-	CreatorID int64  `json:"creator_id"`
-	Title     string `json:"title"`
-	Content   string `json:"content"`
+	ID        int64   `json:"id"`
+	CreatorID int64   `json:"creator_id"`
+	Title     string  `json:"title"`
+	Content   string  `json:"content"`
+	Topics    []Topic `json:"topics"`
 }

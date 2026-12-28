@@ -2,6 +2,7 @@ import { useAuth } from "./auth/AuthContext"
 import { AuthPage } from "./pages/AuthPage"
 import { TopicList } from "./pages/TopicList"
 import { TopicPage } from "./pages/TopicPage";
+import { PostPage } from "./pages/PostPage";
 import { Box, CircularProgress, Typography } from "@mui/material";
 import { Routes, Route } from "react-router-dom"
 
@@ -22,6 +23,7 @@ export default function App() {
     <Routes>
       <Route path = "/" element = {<TopicList />} />
       <Route path = "/topic/:topicId" element = {<TopicPage />} />
+      <Route path = "/post/:postId" element = {<PostPage />} />
     </Routes>
   );
 }
