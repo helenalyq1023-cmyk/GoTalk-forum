@@ -1,6 +1,6 @@
 import { useState, useEffect, type FormEvent } from "react";
 import { Link } from "react-router-dom"
-import { Box, Button, TextField, Typography, Alert, Paper } from "@mui/material"
+import { Box, Button, TextField, Typography, Alert, Paper, Container, Stack } from "@mui/material"
 import { api } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
 import type { Topic } from "../types";
@@ -100,43 +100,54 @@ export function TopicList() {
     }
 
     return (
-        <Box component = "main">
-            <Typography variant = "h1">Topics</Typography>
-            <Button type = "button" onClick={logout}>
-                Log out
-            </Button>
-            <Box component = "form" onSubmit={submit}>
-                <Typography variant = "h2">
+        <Container 
+            component = "main" 
+            maxWidth = "md" 
+            sx = {{ py: 2, display: "flex", flexDirection: "column", gap: 3 }}>
+            <Stack direction = "row" sx = {{ justifyContent: "space-between", alignItems: "center"}}>
+                <Typography variant = "h1">Topics</Typography>
+                <Button type = "button" onClick={logout}>
+                    Log out
+                </Button>
+            </Stack>
+            
+            <Paper component = "form" onSubmit={submit} sx = {{ display: "flex", flexDirection: "column", p: 3 }}>
+                <Typography variant = "h2" sx = {{ mb: 2 }}>
                     Create a topic
                 </Typography>
                 {
                     error && (<Alert severity="error">{error}</Alert>)
                 }
-                <TextField
-                    label = "Topic name"
-                    value = {name}
-                    onChange = {(event) => setName(event.target.value)}
-                    required
-                />
-                <TextField 
-                    label = "Description"
-                    value = {description}
-                    onChange = {(event) => setDescription(event.target.value)}
-                    multiline
-                />
-                <Button type = "submit" disabled = {submitting}>
-                    {submitting ? "Creating..." : "Create topic"}
-                </Button>
-            </Box>
+                <Stack direction = {{ xs: "column", sm: "row" }} spacing = {2} sx = {{ alignItems: { sm: "flex-start" }}}>
+                    <TextField
+                        label = "Topic name"
+                        value = {name}
+                        onChange = {(event) => setName(event.target.value)}
+                        required
+                    />
+                    <TextField 
+                        label = "Description"
+                        value = {description}
+                        onChange = {(event) => setDescription(event.target.value)}
+                        multiline
+                    />
+                    <Button type = "submit" disabled = {submitting}>
+                        {submitting ? "Creating..." : "Create topic"}
+                    </Button>
+                </Stack>
+                
+            </Paper>
+
             <Box component = "section">
-                <Typography variant = "h2">
-                    Existing topics
+                <Typography variant = "h2" sx = {{ mb: 2 }}>
+                    Browse topics
                 </Typography>
+                <Stack direction={{ xs: "column" }} spacing = {2}>
                 {
                     topics.length === 0 ? 
                         (<Typography>No topics yet</Typography>) : 
                         (topics.map((topic) => (
-                            <Paper component = "article" key = {topic.id}>
+                            <Paper component = "article" key = {topic.id} sx = {{ p: 2.5 }}>
                                 <Link to={`/topic/${topic.id}`}>
                                     <Typography variant = "h3">
                                         {topic.name}
@@ -144,13 +155,13 @@ export function TopicList() {
                                 </Link>
 
                                 {topic.description && (
-                                    <Typography>
+                                    <Typography sx = {{ mt: 2 }}>
                                         {topic.description}
                                     </Typography>
                                 )}
 
                                 {user?.id === topic.creator_id && (
-                                    <Box>
+                                    <Box sx = {{ display: "flex", gap: 2, mt: 1.5, ml: -1 }}>
                                         <Button type = "button" onClick={() => startEditingTopic(topic)}>
                                             Edit
                                         </Button>
@@ -175,7 +186,8 @@ export function TopicList() {
                             </Paper>
                         )))
                 }
+                </Stack>
             </Box>
-        </Box>
+        </Container>
     )
 }

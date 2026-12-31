@@ -18,7 +18,17 @@ export type Topic = {
 export type Post = {
     id: number;
     creator_id: number;
+    username: string;
     title: string;
     content: string;
     topics: Topic[];
 };
+
+export type Comment = {
+    id: number;
+    post_id: number;
+    creator_id: number;
+    username: string;
+    content: string;
+    created_at: string;
+}

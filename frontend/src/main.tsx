@@ -4,8 +4,7 @@ import { BrowserRouter } from "react-router-dom"
 import { AuthProvider } from "./auth/AuthContext.tsx"
 import App from './App.tsx'
 import { createTheme, CssBaseline, ThemeProvider } from "@mui/material"
-
-const theme = createTheme()
+import { theme } from "./theme.ts"
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

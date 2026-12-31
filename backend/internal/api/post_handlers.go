@@ -56,6 +56,7 @@ func scanPostsWithTopics(rows *sql.Rows) ([]model.Post, error) {
 		err := rows.Scan(
 			&post.ID,
 			&post.CreatorID,
+			&post.Username,
 			&post.Title,
 			&post.Content,
 			&topic.ID,
@@ -84,9 +85,10 @@ func scanPostsWithTopics(rows *sql.Rows) ([]model.Post, error) {
 
 func (s *Server) findPostWithTopics(postID int64) (model.Post, bool, error) {
 	rows, err := s.db.Query(`
-		SELECT p.id, p.creator_id, p.title, p.content,
+		SELECT p.id, p.creator_id, u.username, p.title, p.content,
 				t.id, t.creator_id, t.name, COALESCE(t.description, '')
 		FROM Posts AS p
+		INNER JOIN Users AS u ON u.id = p.creator_id
 		INNER JOIN Topic_post AS tp ON tp.post_id = p.id
 		INNER JOIN Topics AS t ON t.id = tp.topic_id
 		WHERE p.id = ?
@@ -124,9 +126,10 @@ func (s *Server) listPosts(w http.ResponseWriter, r *http.Request) {
 	}
 
 	rows, err := s.db.Query(`
-		SELECT p.id, p.creator_id, p.title, p.content,
+		SELECT p.id, p.creator_id, u.username, p.title, p.content,
 			t.id, t.creator_id, t.name, COALESCE(t.description, '')
-		FROM Posts As p
+		FROM Posts AS p
+		INNER JOIN Users AS u ON u.id = p.creator_id
 		INNER JOIN Topic_post AS selected_t ON selected_t.post_id = p.id AND selected_t.topic_id = ?
 		INNER JOIN Topic_post AS all_topics ON all_topics.post_id = p.id
 		INNER JOIN Topics AS t ON t.id = all_topics.topic_id

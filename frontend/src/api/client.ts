@@ -1,4 +1,4 @@
-import type { Topic, AuthResponse, User, Post } from "../types";
+import type { Topic, AuthResponse, User, Post, Comment } from "../types";
 
 const TOKEN_KEY = "planner-token"
 
@@ -80,4 +80,21 @@ export const api = {
         request<Post>(`/api/posts/${post_id}/topics/${topic_id}`, {
             method: "DELETE",
         }),
+    
+    listComments: (post_id: number) => request<Comment[]>(`/api/posts/${post_id}/comments`),
+    createComment: (post_id: number, content: string) => 
+        request<Comment>(`/api/posts/${post_id}/comments`, {
+            method: "POST", 
+            body: JSON.stringify({ content })
+        }),
+    updateComment: (post_id: number, comment_id: number, content: string) =>
+        request<Comment>(`/api/posts/${post_id}/comments/${comment_id}`, {
+            method: "PATCH", 
+            body: JSON.stringify({ content })
+        }), 
+    deleteComment: (post_id: number, comment_id: number) => 
+        request<void>(`/api/posts/${post_id}/comments/${comment_id}`, {
+            method: "DELETE"
+        })
 }
+
